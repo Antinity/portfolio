@@ -1,0 +1,104 @@
+/* ── Root ── */
+.main {
+  background: #0a0a0a;
+}
+
+/* ── Tall scroll container (sticky parent) ── */
+.scrollWrapper {
+  position: relative;
+  height: 350vh;
+}
+
+/* ── Sticky gallery viewport ── */
+.gallery {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  gap: 0.5vw;
+  padding: 0.5vw;
+  box-sizing: border-box;
+  background: #0a0a0a;
+}
+
+/* ── Columns ── */
+.column {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vw;
+}
+
+/* Stagger start positions — kept modest so columns stay in viewport throughout scroll */
+.column:nth-of-type(1) { top: -15%; }
+.column:nth-of-type(2) { top: -40%; }
+.column:nth-of-type(3) { top: -10%; }
+.column:nth-of-type(4) { top: -30%; }
+.column:nth-of-type(5) { top: -20%; }
+.column:nth-of-type(6) { top: -45%; }
+.column:nth-of-type(7) { top: -12%; }
+
+/* ── Image cards ── */
+.imageContainer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  border-radius: 0.35vw;
+  overflow: hidden;
+}
+
+.imageContainer img {
+  object-fit: cover;
+}
+
+/* ── Dim overlay ── */
+.dimOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ── Vignette ── */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 25%,
+    rgba(0, 0, 0, 0.55) 60%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ── Hero text ── */
+.heroText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.headline {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(3.5rem, 11vw, 13rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: #ffffff;
+  text-transform: lowercase;
+  user-select: none;
+  white-space: nowrap;
+}

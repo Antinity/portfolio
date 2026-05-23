@@ -1,65 +1,92 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import Lenis from 'lenis';
+import { useTransform, useScroll, motion } from 'framer-motion';
+import styles from './hero.module.css';
+
+// 16 images per column — seeds repeated twice so the column is 2× taller
+// Picsum serves from cache on second request (same seed), so no perf hit
+const makeSeeds = (base) => [...base, ...base.map((s) => s + 500)];
+
+const COLUMNS = [
+  { seeds: makeSeeds([11, 21, 31, 41, 51, 61, 71, 81]), mult: 0.35 },
+  { seeds: makeSeeds([12, 22, 32, 42, 52, 62, 72, 82]), mult: 0.75 },
+  { seeds: makeSeeds([13, 23, 33, 43, 53, 63, 73, 83]), mult: 0.25 },
+  { seeds: makeSeeds([14, 24, 34, 44, 54, 64, 74, 84]), mult: 0.60 },
+  { seeds: makeSeeds([15, 25, 35, 45, 55, 65, 75, 85]), mult: 0.45 },
+  { seeds: makeSeeds([16, 26, 36, 46, 56, 66, 76, 86]), mult: 0.80 },
+  { seeds: makeSeeds([17, 27, 37, 47, 57, 67, 77, 87]), mult: 0.20 },
+];
 
 export default function Home() {
+  const wrapper = useRef(null);
+  const [vh, setVh] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: wrapper,
+    offset: ['start start', 'end end'],
+  });
+
+  // Fixed number of hooks — one per column
+  const y0 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[0].mult]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[1].mult]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[2].mult]);
+  const y3 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[3].mult]);
+  const y4 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[4].mult]);
+  const y5 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[5].mult]);
+  const y6 = useTransform(scrollYProgress, [0, 1], [0, vh * COLUMNS[6].mult]);
+
+  const yValues = [y0, y1, y2, y3, y4, y5, y6];
+
+  useEffect(() => {
+    const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+    const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+
+    const onResize = () => setVh(window.innerHeight);
+    window.addEventListener('resize', onResize);
+    onResize();
+
+    return () => { lenis.destroy(); window.removeEventListener('resize', onResize); };
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className={styles.main}>
+      <div ref={wrapper} className={styles.scrollWrapper}>
+        <div className={styles.gallery}>
+
+          {COLUMNS.map((col, i) => (
+            <Column key={i} seeds={col.seeds} y={yValues[i]} />
+          ))}
+
+          <div className={styles.dimOverlay} />
+          <div className={styles.vignette} />
+
+          <div className={styles.heroText}>
+            <h1 className={styles.headline}>eye candy</h1>
+          </div>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    </main>
+  );
+}
+
+function Column({ seeds, y }) {
+  return (
+    <motion.div className={styles.column} style={{ y }}>
+      {seeds.map((seed, i) => (
+        <div key={i} className={styles.imageContainer}>
+          <Image
+            src={`https://picsum.photos/seed/${seed}/300/380`}
+            alt=""
+            fill
+            sizes="15vw"
+          />
         </div>
-      </main>
-    </div>
+      ))}
+    </motion.div>
   );
 }
